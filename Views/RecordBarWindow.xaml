@@ -1,0 +1,155 @@
+<Window x:Class="ClipForge.Views.RecordBarWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        Title="ClipForge"
+    Icon="/Assets/LogoSmall.png"
+        Height="56"
+        SizeToContent="Width"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        Topmost="True">
+    
+    <!-- V3 GAMING/OBS STYLE - Compact bar with accent line -->
+    
+    <Border Background="{DynamicResource ApplicationBackgroundBrush}" 
+            CornerRadius="8"
+            BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            MouseLeftButtonDown="Grid_MouseLeftButtonDown">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="4"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            
+            <!-- Top accent line -->
+            <Border Grid.Row="0" CornerRadius="8,8,0,0">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="{DynamicResource SystemAccentColorLight1}" Offset="0"/>
+                        <GradientStop Color="{DynamicResource SystemAccentColor}" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
+            
+            <!-- Main content -->
+            <StackPanel Grid.Row="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0">
+                
+                <!-- Branding -->
+                <Image Source="/Assets/LogoSmall.png"
+                       Height="24"
+                       VerticalAlignment="Center"
+                       Margin="0,0,12,0"/>
+                
+                <!-- Mode Selector -->
+                <Border Background="{DynamicResource ControlFillColorDefaultBrush}" 
+                        CornerRadius="6" 
+                        BorderBrush="{DynamicResource ControlStrokeColorSecondaryBrush}"
+                        BorderThickness="1"
+                        Padding="3">
+                    <StackPanel Orientation="Horizontal">
+                        <Border x:Name="RecordModeBtn" Width="70" Background="{DynamicResource SystemFillColorCriticalBrush}" 
+                                CornerRadius="4" Padding="0,6" Cursor="Hand"
+                                MouseLeftButtonDown="RecordMode_Click">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <Ellipse x:Name="RecordEllipse" Width="8" Height="8" Fill="White"/>
+                                <TextBlock x:Name="RecordText" Text="REC" Foreground="White" FontSize="12" FontWeight="SemiBold" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                        <Border x:Name="ScreenshotModeBtn" Width="70" Background="Transparent" 
+                                CornerRadius="4" Padding="0,6" Cursor="Hand"
+                                MouseLeftButtonDown="ScreenshotMode_Click">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <ui:SymbolIcon x:Name="SnapIcon" Symbol="Camera24" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                                <TextBlock x:Name="SnapText" Text="SNAP" Foreground="{DynamicResource TextFillColorSecondaryBrush}" FontSize="12" FontWeight="SemiBold" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+                
+                <!-- Separator -->
+                <Rectangle Width="1" Height="28" Fill="{DynamicResource ControlStrokeColorDefaultBrush}" Margin="10,0"/>
+                
+                <!-- Source Selector -->
+                <Border Background="{DynamicResource ControlFillColorDefaultBrush}" 
+                        CornerRadius="6" 
+                        BorderBrush="{DynamicResource ControlStrokeColorSecondaryBrush}"
+                        BorderThickness="1"
+                        Padding="3">
+                    <StackPanel Orientation="Horizontal">
+                        <Border x:Name="ScreenBtn" Width="36" Background="{DynamicResource ControlFillColorSecondaryBrush}" 
+                                CornerRadius="4" Padding="0,6" Cursor="Hand" ToolTip="Full Screen"
+                                MouseLeftButtonDown="ScreenTarget_Click">
+                            <ui:SymbolIcon Symbol="Desktop24" FontSize="14" Foreground="{DynamicResource TextFillColorPrimaryBrush}" HorizontalAlignment="Center"/>
+                        </Border>
+                        <Border x:Name="WindowBtn" Width="36" Background="Transparent" 
+                                CornerRadius="4" Padding="0,6" Cursor="Hand" ToolTip="Window"
+                                MouseLeftButtonDown="WindowTarget_Click">
+                            <ui:SymbolIcon x:Name="WindowIcon" Symbol="Window24" FontSize="14" Foreground="{DynamicResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center"/>
+                        </Border>
+                        <Border x:Name="RegionBtn" Width="36" Background="Transparent" 
+                                CornerRadius="4" Padding="0,6" Cursor="Hand" ToolTip="Region"
+                                MouseLeftButtonDown="RegionTarget_Click">
+                            <ui:SymbolIcon x:Name="RegionIcon" Symbol="Crop24" FontSize="14" Foreground="{DynamicResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center"/>
+                        </Border>
+                    </StackPanel>
+                </Border>
+                
+                <!-- Separator -->
+                <Rectangle Width="1" Height="28" Fill="{DynamicResource ControlStrokeColorDefaultBrush}" Margin="10,0"/>
+                
+                <!-- Action Button -->
+                <Grid Width="110">
+                    <ui:Button x:Name="RecordButton"
+                               Appearance="Danger"
+                               HorizontalAlignment="Stretch"
+                               Padding="0,6"
+                               Click="StartButton_Click">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <Ellipse Width="8" Height="8" Fill="White"/>
+                            <TextBlock Text="RECORD" FontWeight="SemiBold" FontSize="12" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </ui:Button>
+                    <ui:Button x:Name="CaptureButton"
+                               Appearance="Primary"
+                               HorizontalAlignment="Stretch"
+                               Padding="0,6"
+                               Visibility="Collapsed"
+                               Click="StartButton_Click">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <ui:SymbolIcon Symbol="Camera24" FontSize="12"/>
+                            <TextBlock Text="CAPTURE" FontWeight="SemiBold" FontSize="12" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </ui:Button>
+                </Grid>
+                
+                <!-- Separator -->
+                <Rectangle Width="1" Height="28" Fill="{DynamicResource ControlStrokeColorDefaultBrush}" Margin="10,0"/>
+                
+                <!-- Tools -->
+                <StackPanel Orientation="Horizontal">
+                    <ui:Button Appearance="Secondary" 
+                               Icon="{ui:SymbolIcon Folder24}" 
+                               ToolTip="Library"
+                               Padding="6"
+                               Click="LibraryButton_Click"/>
+                    <ui:Button Appearance="Secondary" 
+                               Icon="{ui:SymbolIcon Settings24}" 
+                               ToolTip="Settings"
+                               Padding="6"
+                               Margin="4,0"
+                               Click="SettingsButton_Click"/>
+                    <ui:Button Appearance="Secondary" 
+                               Icon="{ui:SymbolIcon Dismiss24}" 
+                               ToolTip="Back to Editor"
+                               Padding="6"
+                               Click="CloseButton_Click"/>
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

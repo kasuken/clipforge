@@ -1,0 +1,195 @@
+<ui:FluentWindow x:Class="ClipForge.Views.RegionPresetPickerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        Title="Select Region Size"
+        Height="480" Width="400"
+        WindowStartupLocation="CenterScreen"
+        ExtendsContentIntoTitleBar="True"
+        WindowBackdropType="Mica"
+        ResizeMode="NoResize"
+        Topmost="True">
+    
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        
+        <!-- Title Bar -->
+        <ui:TitleBar Grid.Row="0" Title="Select Region Size" ShowMaximize="False" ShowMinimize="False"/>
+        
+        <!-- Content -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="20,12,20,16">
+                
+                <!-- Header with icon -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,20">
+                    <ui:SymbolIcon Symbol="Crop24" FontSize="28" Foreground="{ui:ThemeResource SystemAccentColorPrimaryBrush}"/>
+                    <TextBlock Text="Choose a region size" 
+                               FontSize="18" FontWeight="SemiBold" 
+                               VerticalAlignment="Center" Margin="12,0,0,0"/>
+                </StackPanel>
+                
+                <!-- Freeform option - highlighted as primary choice -->
+                <Border Background="{ui:ThemeResource SystemAccentColorPrimaryBrush}"
+                        CornerRadius="8"
+                        Margin="0,0,0,16"
+                        Cursor="Hand"
+                        MouseLeftButtonDown="FreeformBorder_Click">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Style.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Opacity" Value="0.9"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <Grid Margin="16,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" 
+                                Background="White" 
+                                Opacity="0.2" 
+                                CornerRadius="8" 
+                                Width="44" Height="44"
+                                VerticalAlignment="Center">
+                            <ui:SymbolIcon Symbol="DrawShape24" FontSize="22" Foreground="White"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="Freeform Selection" FontWeight="SemiBold" FontSize="14" Foreground="White"/>
+                            <TextBlock Text="Click and drag to select any size"
+                                       Foreground="White" Opacity="0.85"
+                                       FontSize="12" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <ui:SymbolIcon Grid.Column="2" Symbol="ChevronRight24" Foreground="White" Opacity="0.7" VerticalAlignment="Center"/>
+                    </Grid>
+                </Border>
+                
+                <!-- Divider with text -->
+                <Grid Margin="0,4,0,16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Height="1" Background="{ui:ThemeResource ControlStrongStrokeColorDefaultBrush}" 
+                            VerticalAlignment="Center" Opacity="0.3"/>
+                    <TextBlock Grid.Column="1" Text="or pick a preset" 
+                               FontSize="12"
+                               Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}"
+                               Margin="12,0"/>
+                    <Border Grid.Column="2" Height="1" Background="{ui:ThemeResource ControlStrongStrokeColorDefaultBrush}" 
+                            VerticalAlignment="Center" Opacity="0.3"/>
+                </Grid>
+                
+                <!-- Preset buttons as cards -->
+                <ItemsControl x:Name="PresetsItemsControl">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="{ui:ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                    BorderBrush="{ui:ThemeResource ControlStrongStrokeColorDefaultBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    Margin="0,0,0,8"
+                                    Cursor="Hand"
+                                    Tag="{Binding}"
+                                    MouseLeftButtonDown="PresetBorder_Click">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Style.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter Property="Background" Value="{ui:ThemeResource ControlFillColorSecondaryBrush}"/>
+                                                <Setter Property="BorderBrush" Value="{ui:ThemeResource SystemAccentColorPrimaryBrush}"/>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <Grid Margin="14,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    
+                                    <!-- Aspect ratio preview box -->
+                                    <Border Grid.Column="0" 
+                                            Width="44" Height="44"
+                                            Background="{ui:ThemeResource ControlFillColorTertiaryBrush}"
+                                            CornerRadius="6"
+                                            VerticalAlignment="Center">
+                                        <Viewbox Margin="8">
+                                            <Border BorderBrush="{ui:ThemeResource SystemAccentColorPrimaryBrush}"
+                                                    BorderThickness="2"
+                                                    CornerRadius="2"
+                                                    Width="{Binding Width}"
+                                                    Height="{Binding Height}"
+                                                    MaxWidth="100" MaxHeight="100"/>
+                                        </Viewbox>
+                                    </Border>
+                                    
+                                    <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13"/>
+                                        <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                                            <TextBlock Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}" FontSize="12">
+                                                <Run Text="{Binding Width, Mode=OneWay}"/>
+                                                <Run Text=" × "/>
+                                                <Run Text="{Binding Height, Mode=OneWay}"/>
+                                            </TextBlock>
+                                            <TextBlock Text=" px" 
+                                                       Foreground="{ui:ThemeResource TextFillColorTertiaryBrush}" 
+                                                       FontSize="12"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                    
+                                    <ui:SymbolIcon Grid.Column="2" Symbol="ChevronRight24" 
+                                                   Foreground="{ui:ThemeResource TextFillColorTertiaryBrush}" 
+                                                   VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                
+                <!-- Empty state -->
+                <Border x:Name="NoPresetsText"
+                        Background="{ui:ThemeResource ControlFillColorTertiaryBrush}"
+                        CornerRadius="8"
+                        Padding="20"
+                        Visibility="Collapsed">
+                    <StackPanel HorizontalAlignment="Center">
+                        <ui:SymbolIcon Symbol="Settings24" FontSize="32" 
+                                       Foreground="{ui:ThemeResource TextFillColorTertiaryBrush}"
+                                       HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                        <TextBlock Text="No presets yet"
+                                   FontWeight="SemiBold"
+                                   HorizontalAlignment="Center"/>
+                        <TextBlock Text="Add custom sizes in Settings"
+                                   Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}"
+                                   FontSize="12"
+                                   HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+                
+            </StackPanel>
+        </ScrollViewer>
+        
+        <!-- Footer -->
+        <Border Grid.Row="2" 
+                Background="{ui:ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ui:ThemeResource ControlStrongStrokeColorDefaultBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="20,14">
+            <ui:Button Content="Cancel" 
+                       Icon="{ui:SymbolIcon Dismiss24}"
+                       HorizontalAlignment="Center"
+                       Padding="24,8"
+                       Click="CancelButton_Click"/>
+        </Border>
+    </Grid>
+</ui:FluentWindow>

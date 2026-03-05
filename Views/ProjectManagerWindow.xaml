@@ -1,0 +1,146 @@
+<ui:FluentWindow x:Class="ClipForge.Views.ProjectManagerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        xmlns:converters="clr-namespace:ClipForge.Converters"
+        Title="Manage Projects"
+        Height="500" Width="450"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        ExtendsContentIntoTitleBar="True"
+        WindowBackdropType="Mica">
+    
+    <ui:FluentWindow.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
+        <converters:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibility"/>
+    </ui:FluentWindow.Resources>
+    
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        
+        <!-- Title Bar -->
+        <ui:TitleBar Grid.Row="0" Title="Manage Projects" ShowMaximize="False" ShowMinimize="False"/>
+        
+        <!-- Main Content -->
+        <Grid Grid.Row="1" Margin="24,8,24,24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            
+            <!-- Add New Project -->
+            <Border Grid.Row="0" Background="{ui:ThemeResource ControlFillColorDefaultBrush}" 
+                    CornerRadius="8" Padding="12" Margin="0,0,0,16">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    
+                    <ui:TextBox x:Name="NewProjectNameBox" 
+                                PlaceholderText="New project name..."
+                                VerticalAlignment="Center"/>
+                    
+                    <ui:Button Grid.Column="1" 
+                               Content="Add" 
+                               Icon="{ui:SymbolIcon Add24}"
+                               Appearance="Primary"
+                               Margin="8,0,0,0"
+                               Click="AddProject_Click"/>
+                </Grid>
+            </Border>
+            
+            <!-- Projects List -->
+            <ListBox x:Name="ProjectsList" Grid.Row="1"
+                     Background="Transparent"
+                     BorderThickness="0"
+                     SelectionChanged="ProjectsList_SelectionChanged">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Border Padding="8" Margin="0,2">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                
+                                <!-- Color indicator -->
+                                <Border Grid.Column="0" Width="8" Height="32" CornerRadius="4" Margin="0,0,12,0">
+                                    <Border.Background>
+                                        <SolidColorBrush Color="{Binding ColorHex}"/>
+                                    </Border.Background>
+                                </Border>
+                                
+                                <!-- Project name and count -->
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14"/>
+                                    <TextBlock FontSize="11" Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}">
+                                        <Run Text="{Binding ItemCount, Mode=OneWay}"/>
+                                        <Run Text=" items"/>
+                                        <Run Text=" • Default" Foreground="{ui:ThemeResource SystemAccentColorPrimaryBrush}">
+                                            <Run.Style>
+                                                <Style TargetType="Run">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsDefault}" Value="False">
+                                                            <Setter Property="Text" Value=""/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Run.Style>
+                                        </Run>
+                                    </TextBlock>
+                                </StackPanel>
+                                
+                                <!-- Edit button (not for default) -->
+                                <ui:Button Grid.Column="2" 
+                                           Icon="{ui:SymbolIcon Edit24}"
+                                           Appearance="Secondary"
+                                           Padding="6"
+                                           Margin="4,0"
+                                           ToolTip="Edit project"
+                                           Click="EditProject_Click"
+                                           Tag="{Binding}"
+                                           Visibility="{Binding IsDefault, Converter={StaticResource InverseBoolToVisibility}}"/>
+                                
+                                <!-- Delete button (not for default) -->
+                                <ui:Button Grid.Column="3" 
+                                           Icon="{ui:SymbolIcon Delete24}"
+                                           Appearance="Secondary"
+                                           Padding="6"
+                                           ToolTip="Delete project"
+                                           Click="DeleteProject_Click"
+                                           Tag="{Binding}"
+                                           Visibility="{Binding IsDefault, Converter={StaticResource InverseBoolToVisibility}}"/>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            
+            <!-- Info text -->
+            <TextBlock Grid.Row="2" 
+                       Text="The Default project cannot be deleted. Items from deleted projects will be moved to Default."
+                       TextWrapping="Wrap"
+                       FontSize="11"
+                       Foreground="{ui:ThemeResource TextFillColorTertiaryBrush}"
+                       Margin="0,12,0,0"/>
+        </Grid>
+        
+        <!-- Footer -->
+        <Border Grid.Row="2" 
+                Background="{ui:ThemeResource CardBackgroundFillColorDefaultBrush}"
+                Padding="24,12">
+            <ui:Button Content="Done" 
+                       Appearance="Primary"
+                       HorizontalAlignment="Right"
+                       Click="Done_Click"/>
+        </Border>
+    </Grid>
+</ui:FluentWindow>

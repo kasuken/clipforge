@@ -1,0 +1,101 @@
+<UserControl x:Class="ClipForge.Controls.AnnotationCanvas"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:local="clr-namespace:ClipForge.Controls"
+             Background="Transparent"
+             ClipToBounds="True">
+    
+    <UserControl.Resources>
+        <!-- Selection handle style for corners -->
+        <Style x:Key="SelectionHandle" TargetType="Rectangle">
+            <Setter Property="Width" Value="10"/>
+            <Setter Property="Height" Value="10"/>
+            <Setter Property="Fill" Value="White"/>
+            <Setter Property="Stroke" Value="{ui:ThemeResource SystemAccentColorPrimaryBrush}"/>
+            <Setter Property="StrokeThickness" Value="2"/>
+            <Setter Property="RadiusX" Value="1"/>
+            <Setter Property="RadiusY" Value="1"/>
+        </Style>
+        
+        <!-- Selection handle style for edge midpoints (horizontal) -->
+        <Style x:Key="SelectionHandleH" TargetType="Rectangle">
+            <Setter Property="Width" Value="16"/>
+            <Setter Property="Height" Value="8"/>
+            <Setter Property="Fill" Value="White"/>
+            <Setter Property="Stroke" Value="{ui:ThemeResource SystemAccentColorPrimaryBrush}"/>
+            <Setter Property="StrokeThickness" Value="2"/>
+            <Setter Property="RadiusX" Value="1"/>
+            <Setter Property="RadiusY" Value="1"/>
+        </Style>
+        
+        <!-- Selection handle style for edge midpoints (vertical) -->
+        <Style x:Key="SelectionHandleV" TargetType="Rectangle">
+            <Setter Property="Width" Value="8"/>
+            <Setter Property="Height" Value="16"/>
+            <Setter Property="Fill" Value="White"/>
+            <Setter Property="Stroke" Value="{ui:ThemeResource SystemAccentColorPrimaryBrush}"/>
+            <Setter Property="StrokeThickness" Value="2"/>
+            <Setter Property="RadiusX" Value="1"/>
+            <Setter Property="RadiusY" Value="1"/>
+        </Style>
+        
+        <!-- Line endpoint handle style -->
+        <Style x:Key="LineEndpointHandle" TargetType="Ellipse">
+            <Setter Property="Width" Value="12"/>
+            <Setter Property="Height" Value="12"/>
+            <Setter Property="Fill" Value="White"/>
+            <Setter Property="Stroke" Value="{ui:ThemeResource SystemAccentColorPrimaryBrush}"/>
+            <Setter Property="StrokeThickness" Value="2"/>
+        </Style>
+    </UserControl.Resources>
+    
+    <Grid x:Name="RootGrid"
+          MouseLeftButtonDown="RootGrid_MouseLeftButtonDown"
+          MouseMove="RootGrid_MouseMove"
+          MouseLeftButtonUp="RootGrid_MouseLeftButtonUp"
+          Background="Transparent">
+        
+        <!-- Canvas for rendering all annotation shapes -->
+        <Canvas x:Name="ShapesCanvas" IsHitTestVisible="False"/>
+        
+        <!-- Canvas for the preview shape while drawing -->
+        <Canvas x:Name="PreviewCanvas" IsHitTestVisible="False"/>
+        
+        <!-- Canvas for selection handles (rendered on top) -->
+        <Canvas x:Name="HandlesCanvas" IsHitTestVisible="False">
+            <!-- Rectangle/Ellipse selection handles (8 handles) -->
+            <Rectangle x:Name="HandleTopLeft" Style="{StaticResource SelectionHandle}" 
+                       Visibility="Collapsed" Tag="TopLeft"/>
+            <Rectangle x:Name="HandleTop" Style="{StaticResource SelectionHandleH}" 
+                       Visibility="Collapsed" Tag="Top"/>
+            <Rectangle x:Name="HandleTopRight" Style="{StaticResource SelectionHandle}" 
+                       Visibility="Collapsed" Tag="TopRight"/>
+            <Rectangle x:Name="HandleRight" Style="{StaticResource SelectionHandleV}" 
+                       Visibility="Collapsed" Tag="Right"/>
+            <Rectangle x:Name="HandleBottomRight" Style="{StaticResource SelectionHandle}" 
+                       Visibility="Collapsed" Tag="BottomRight"/>
+            <Rectangle x:Name="HandleBottom" Style="{StaticResource SelectionHandleH}" 
+                       Visibility="Collapsed" Tag="Bottom"/>
+            <Rectangle x:Name="HandleBottomLeft" Style="{StaticResource SelectionHandle}" 
+                       Visibility="Collapsed" Tag="BottomLeft"/>
+            <Rectangle x:Name="HandleLeft" Style="{StaticResource SelectionHandleV}" 
+                       Visibility="Collapsed" Tag="Left"/>
+            
+            <!-- Line/Arrow endpoint handles (2 handles) -->
+            <Ellipse x:Name="HandleLineStart" Style="{StaticResource LineEndpointHandle}" 
+                     Visibility="Collapsed" Tag="LineStart"/>
+            <Ellipse x:Name="HandleLineEnd" Style="{StaticResource LineEndpointHandle}" 
+                     Visibility="Collapsed" Tag="LineEnd"/>
+            
+            <!-- Selection border -->
+            <Rectangle x:Name="SelectionBorder" 
+                       Stroke="{ui:ThemeResource SystemAccentColorPrimaryBrush}"
+                       StrokeThickness="1"
+                       StrokeDashArray="4 2"
+                       Fill="Transparent"
+                       Visibility="Collapsed"
+                       IsHitTestVisible="False"/>
+        </Canvas>
+    </Grid>
+</UserControl>

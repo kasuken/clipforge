@@ -1,0 +1,134 @@
+<UserControl x:Class="ClipForge.Controls.ImageCropControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             Background="Transparent"
+             IsHitTestVisible="True">
+    
+    <UserControl.Resources>
+        <!-- Handle style for resize grips -->
+        <Style x:Key="CropHandle" TargetType="Rectangle">
+            <Setter Property="Width" Value="12"/>
+            <Setter Property="Height" Value="12"/>
+            <Setter Property="Fill" Value="White"/>
+            <Setter Property="Stroke" Value="{ui:ThemeResource SystemAccentColorPrimaryBrush}"/>
+            <Setter Property="StrokeThickness" Value="2"/>
+            <Setter Property="RadiusX" Value="2"/>
+            <Setter Property="RadiusY" Value="2"/>
+        </Style>
+        
+        <!-- Edge handle style (wider/taller for edges) -->
+        <Style x:Key="CropEdgeHandleH" TargetType="Rectangle">
+            <Setter Property="Width" Value="32"/>
+            <Setter Property="Height" Value="8"/>
+            <Setter Property="Fill" Value="White"/>
+            <Setter Property="Stroke" Value="{ui:ThemeResource SystemAccentColorPrimaryBrush}"/>
+            <Setter Property="StrokeThickness" Value="2"/>
+            <Setter Property="RadiusX" Value="2"/>
+            <Setter Property="RadiusY" Value="2"/>
+        </Style>
+        
+        <Style x:Key="CropEdgeHandleV" TargetType="Rectangle">
+            <Setter Property="Width" Value="8"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Fill" Value="White"/>
+            <Setter Property="Stroke" Value="{ui:ThemeResource SystemAccentColorPrimaryBrush}"/>
+            <Setter Property="StrokeThickness" Value="2"/>
+            <Setter Property="RadiusX" Value="2"/>
+            <Setter Property="RadiusY" Value="2"/>
+        </Style>
+    </UserControl.Resources>
+    
+    <Grid x:Name="RootGrid">
+        <!-- Darkened areas outside crop region (4 rectangles forming the mask) -->
+        <Rectangle x:Name="MaskTop" Fill="#80000000" IsHitTestVisible="False"/>
+        <Rectangle x:Name="MaskBottom" Fill="#80000000" IsHitTestVisible="False"/>
+        <Rectangle x:Name="MaskLeft" Fill="#80000000" IsHitTestVisible="False"/>
+        <Rectangle x:Name="MaskRight" Fill="#80000000" IsHitTestVisible="False"/>
+        
+        <!-- Crop region border -->
+        <Border x:Name="CropBorder"
+                BorderBrush="{ui:ThemeResource SystemAccentColorPrimaryBrush}"
+                BorderThickness="2"
+                Background="Transparent"
+                IsHitTestVisible="True"
+                Cursor="SizeAll"
+                MouseLeftButtonDown="CropBorder_MouseLeftButtonDown"
+                MouseMove="CropBorder_MouseMove"
+                MouseLeftButtonUp="CropBorder_MouseLeftButtonUp">
+            
+            <!-- Rule of thirds grid lines -->
+            <Grid IsHitTestVisible="False" Opacity="0.5">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition/>
+                    <ColumnDefinition/>
+                    <ColumnDefinition/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition/>
+                    <RowDefinition/>
+                    <RowDefinition/>
+                </Grid.RowDefinitions>
+                
+                <Border Grid.Column="0" BorderBrush="White" BorderThickness="0,0,1,1"/>
+                <Border Grid.Column="1" BorderBrush="White" BorderThickness="0,0,1,1"/>
+                <Border Grid.Column="2" BorderBrush="White" BorderThickness="0,0,0,1"/>
+                <Border Grid.Row="1" Grid.Column="0" BorderBrush="White" BorderThickness="0,0,1,1"/>
+                <Border Grid.Row="1" Grid.Column="1" BorderBrush="White" BorderThickness="0,0,1,1"/>
+                <Border Grid.Row="1" Grid.Column="2" BorderBrush="White" BorderThickness="0,0,0,1"/>
+                <Border Grid.Row="2" Grid.Column="0" BorderBrush="White" BorderThickness="0,0,1,0"/>
+                <Border Grid.Row="2" Grid.Column="1" BorderBrush="White" BorderThickness="0,0,1,0"/>
+            </Grid>
+        </Border>
+        
+        <!-- Edge handles (middle of each edge) -->
+        <Rectangle x:Name="HandleTop" Style="{StaticResource CropEdgeHandleH}" Cursor="SizeNS"
+                   MouseLeftButtonDown="Handle_MouseLeftButtonDown"
+                   MouseMove="Handle_MouseMove"
+                   MouseLeftButtonUp="Handle_MouseLeftButtonUp"
+                   Tag="Top"/>
+        
+        <Rectangle x:Name="HandleBottom" Style="{StaticResource CropEdgeHandleH}" Cursor="SizeNS"
+                   MouseLeftButtonDown="Handle_MouseLeftButtonDown"
+                   MouseMove="Handle_MouseMove"
+                   MouseLeftButtonUp="Handle_MouseLeftButtonUp"
+                   Tag="Bottom"/>
+        
+        <Rectangle x:Name="HandleLeft" Style="{StaticResource CropEdgeHandleV}" Cursor="SizeWE"
+                   MouseLeftButtonDown="Handle_MouseLeftButtonDown"
+                   MouseMove="Handle_MouseMove"
+                   MouseLeftButtonUp="Handle_MouseLeftButtonUp"
+                   Tag="Left"/>
+        
+        <Rectangle x:Name="HandleRight" Style="{StaticResource CropEdgeHandleV}" Cursor="SizeWE"
+                   MouseLeftButtonDown="Handle_MouseLeftButtonDown"
+                   MouseMove="Handle_MouseMove"
+                   MouseLeftButtonUp="Handle_MouseLeftButtonUp"
+                   Tag="Right"/>
+        
+        <!-- Corner handles -->
+        <Rectangle x:Name="HandleTopLeft" Style="{StaticResource CropHandle}" Cursor="SizeNWSE"
+                   MouseLeftButtonDown="Handle_MouseLeftButtonDown"
+                   MouseMove="Handle_MouseMove"
+                   MouseLeftButtonUp="Handle_MouseLeftButtonUp"
+                   Tag="TopLeft"/>
+        
+        <Rectangle x:Name="HandleTopRight" Style="{StaticResource CropHandle}" Cursor="SizeNESW"
+                   MouseLeftButtonDown="Handle_MouseLeftButtonDown"
+                   MouseMove="Handle_MouseMove"
+                   MouseLeftButtonUp="Handle_MouseLeftButtonUp"
+                   Tag="TopRight"/>
+        
+        <Rectangle x:Name="HandleBottomLeft" Style="{StaticResource CropHandle}" Cursor="SizeNESW"
+                   MouseLeftButtonDown="Handle_MouseLeftButtonDown"
+                   MouseMove="Handle_MouseMove"
+                   MouseLeftButtonUp="Handle_MouseLeftButtonUp"
+                   Tag="BottomLeft"/>
+        
+        <Rectangle x:Name="HandleBottomRight" Style="{StaticResource CropHandle}" Cursor="SizeNWSE"
+                   MouseLeftButtonDown="Handle_MouseLeftButtonDown"
+                   MouseMove="Handle_MouseMove"
+                   MouseLeftButtonUp="Handle_MouseLeftButtonUp"
+                   Tag="BottomRight"/>
+    </Grid>
+</UserControl>
